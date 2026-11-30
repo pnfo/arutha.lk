@@ -43,6 +43,8 @@ export const S = {
   bookmarkRemoved: 'Bookmark ඉවත් කළා',
   theme: 'Theme',
   themes: { light: 'සුදු', sepia: 'පුස්කොළ', dark: 'අඳුරු' } as Record<string, string>,
+  font: 'අකුරු වර්ගය',
+  fonts: { abhaya: 'අභය', seela: 'සීල' } as Record<string, string>,
   textSize: 'අකුරු ප්‍රමාණය',
   dictsShown: 'පෙන්වන ශබ්දකෝෂ (අනුපිළිවෙළ)',
   resetDicts: 'සියල්ල පෙන්වන්න',

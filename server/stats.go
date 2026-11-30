@@ -169,7 +169,7 @@ func normTerm(q string) string {
 // browser, or the installed PWA)
 var (
 	beaconPages = map[string]bool{"home": true, "word": true, "search": true, "browse": true, "dict": true, "bookmarks": true,
-		"history": true, "settings": true, "about": true, "abbreviations": true, "notfound": true}
+		"history": true, "settings": true, "about": true, "liyamu": true, "abbreviations": true, "notfound": true}
 	beaconSearches = map[string]bool{"search": true, "suggest": true}
 	visitModes     = map[string]bool{"web": true, "pwa": true}
 )

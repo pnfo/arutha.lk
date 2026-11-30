@@ -56,7 +56,7 @@ func (a *App) handleSitemap(w http.ResponseWriter, r *http.Request) {
 	var lastmods []string
 	switch {
 	case name == "pages":
-		urls = append(urls, "/", "/about", "/dict/pali")
+		urls = append(urls, "/", "/about", "/liyamu", "/dict/pali")
 		for _, d := range a.eng.DictInfos() {
 			urls = append(urls, "/dict/"+d.Code)
 			if len(d.Abbrevs) > 0 {

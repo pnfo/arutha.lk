@@ -79,7 +79,7 @@ func periodStart(by, p string) string {
 var statLabels = map[string]string{
 	"page:home": "home", "page:word": "word pages", "page:search": "search results", "page:browse": "book pages",
 	"page:dict": "dictionary pages", "page:bookmarks": "bookmarks", "page:history": "history", "page:settings": "settings",
-	"page:about": "about", "page:abbreviations": "abbreviations", "page:notfound": "not found",
+	"page:about": "about", "page:liyamu": "Liyamu keyboard", "page:abbreviations": "abbreviations", "page:notfound": "not found",
 	"api:suggest": "suggestions (as typed)", "api:search": "search", "api:word": "word page", "api:lookup": "Pali word lookup",
 	"api:browse": "book page", "api:dicts": "dictionary list",
 	"search:search": "search", "search:suggest": "typed",

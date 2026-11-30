@@ -10,6 +10,18 @@ test('theme and text size', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('style', /--text-size: 24px/)
 })
 
+test('the Sinhala font', async ({ page }) => {
+  await page.goto('/settings')
+  await expect(page.locator('html')).not.toHaveClass(/font-seela/)
+  await page.getByTestId('font-seela').click()
+  await expect(page.locator('html')).toHaveClass(/font-seela/)
+  await expect(page.getByTestId('font-seela')).toHaveAttribute('aria-pressed', 'true')
+  await page.reload()
+  await expect(page.locator('html')).toHaveClass(/font-seela/) // index.html sets it before the app
+  await page.getByTestId('font-abhaya').click()
+  await expect(page.locator('html')).not.toHaveClass(/font-seela/)
+})
+
 test('a dictionary can be hidden', async ({ page }) => {
   await page.goto('/settings')
   const es = page.getByTestId('dict-setting').filter({ hasText: 'ඉංග්‍රීසි සිංහල' })

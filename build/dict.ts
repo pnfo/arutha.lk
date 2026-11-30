@@ -25,6 +25,8 @@ export const DICTS: DictDef[] = [
     descr: 'සිංහල ශබ්දකෝෂ කාර්යාංශය විසින් සකස් කළ සංක්ෂිප්ත සිංහල ශබ්දකෝෂය', origin: 'සිංහල ශබ්දකෝෂ කාර්යාංශය' },
   { code: 'akshara', v1: 'akshara_vinyasa', lang: 'si', src: 'si', short: 'අවි', name: 'අක්ෂර වින්‍යාස ශබ්දකෝෂය',
     descr: 'සිංහල වචනවල නිවැරදි අක්ෂර වින්‍යාසය, පද වර්ගය සහ නිරුක්තිය', origin: 'සිංහල ශබ්දකෝෂ කාර්යාංශය' },
+  { code: 'sumangala', lang: 'si', src: 'si', short: 'සුම', name: 'ශ්‍රී සුමඞ්ගල ශබ්දකෝෂය',
+    descr: 'වැලිවිටියේ සෝරත හිමි, ශ්‍රී සුමඞ්ගල ශබ්දකොෂය (1952–1956): පැරණි සිංහල වචන සහ ඒවා යෙදුනු තැන්', origin: 'මුද්‍රිත පොතෙන් OCR මගින්' },
   { code: 'si-buddhadatta', v1: 'pali_buddhadatta', lang: 'si', src: 'pi', short: 'බු', name: 'බුද්ධදත්ත පාලි අකාරාදිය',
     descr: 'පොල්වත්තේ බුද්ධදත්ත හිමි, පාලි-සිංහල අකාරාදිය', origin: 'github.com/pnfo/pali-sinhala-dictionary' },
   { code: 'si-sumangala', v1: 'pali_sumangala', lang: 'si', src: 'pi', short: 'සු', name: 'සුමඞ්ගල පාලි ශබ්දකෝෂය',
@@ -37,9 +39,10 @@ export const DICTS: DictDef[] = [
     descr: 'English-Sinhala dictionary', origin: '' },
 ]
 // the text dictionaries: file in data/dicts, variants split on commas, senses linked to the paired dictionary
-const TEXT: Record<string, { file: string; aliases?: boolean; linkSenses?: boolean; abbrevs: string }> = {
+const TEXT: Record<string, { file: string; aliases?: boolean; linkSenses?: boolean; abbrevs: string; sources?: string }> = {
   'sankshiptha': { file: 'sankshiptha.txt', aliases: true, abbrevs: 'sankshiptha' },
   'akshara': { file: 'akshara_vinyasa.txt', aliases: true, abbrevs: 'akshara' },
+  'sumangala': { file: 'sumangala.txt', aliases: true, abbrevs: 'sumangala', sources: 'sumangala-sources' },
   'sinhala-english': { file: 'sinhala_to_english.txt', linkSenses: true, abbrevs: 'sinhala-english' },
   'english-sinhala': { file: 'english_to_sinhala.txt', linkSenses: true, abbrevs: 'sinhala-english' },
 }
@@ -183,13 +186,16 @@ export function buildDict(o: BuildOpts) {
       const id = dictIds.get(d.code)!
       const ab = d.code === 'dpd' ? {} : abbrevs(TEXT[d.code]?.abbrevs || d.code)
       for (const [a, x] of Object.entries(ab)) insAbbr.run(id, a, x)
+      // the signs of its sources: tooltips of the citations (the same table; a general abbreviation wins a clash)
+      const sources = TEXT[d.code]?.sources ? abbrevs(TEXT[d.code].sources!) : undefined
+      for (const [a, x] of Object.entries(sources ?? {})) if (ab[a] === undefined) insAbbr.run(id, a, x)
       if (d.code === 'dpd') {
         insDict.run(id, d.code, d.lang, d.name, d.short, d.descr, d.origin, dpd.length, d.src, d.v1 || '')
         continue
       }
       const rows = rowsBy.get(d.code)!
       const stats = newStats()
-      const ctx: MarkupCtx = { abbrevs: ab, isHeadword, linkSenses: TEXT[d.code]?.linkSenses, stats }
+      const ctx: MarkupCtx = { abbrevs: ab, isHeadword, linkSenses: TEXT[d.code]?.linkSenses, sources, stats }
       const homs = new Map<string, number>()
       for (const r of rows) {
         const meaning = TEXT[d.code] ? markupMeaning(r, ctx) : r.meaning

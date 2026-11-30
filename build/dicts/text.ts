@@ -94,6 +94,8 @@ export interface MarkupCtx {
   /** is the word a headword (of any dictionary): links are only made to existing pages */
   isHeadword: (w: string) => boolean
   linkSenses?: boolean
+  /** the signs of the dictionary's sources (data/abbrev/<code>-sources.json): marked inside citation brackets, "(මනි 59¹)" */
+  sources?: Record<string, string>
   /** counts of what was marked, and the labels and references that were not resolved (build report) */
   stats: { abbr: number; gram: number; breakups: number; refs: number; senseLinks: number; unknownLabels: Map<string, number>; unresolvedRefs: string[] }
 }
@@ -119,6 +121,30 @@ function etymology(inner: string, ctx: MarkupCtx): string {
   return inner.replace(/(^|\s)([^\s.]+\.)(?=\s|$)/g, (m, sp, a) => ctx.abbrevs[a] !== undefined ? sp + label(a, ctx) : m)
 }
 
+/**
+ * The signs of sources in a citation bracket: "(රු 189. කව් 346)", "(අමා 1. 214²⁵)", "(ජාගැ12¹⁰)". A sign is taken only when a
+ * number follows it and it starts the bracket or follows a space or a stop; a sign printed with or without its inner space
+ * ("ශුසිං අ", "ශුසිංඅ") is the same sign.
+ */
+const srcRes = new WeakMap<object, { re: RegExp; keys: Map<string, string> }>()
+function citations(inner: string, ctx: MarkupCtx): string {
+  const src = ctx.sources!
+  let c = srcRes.get(src)
+  if (!c) {
+    const keys = new Map(Object.keys(src).map(k => [k.replace(/\s+/g, ''), k]))
+    const alt = [...keys.keys()].sort((x, y) => y.length - x.length)
+      .map(k => [...k].map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join(' ?')).join('|')
+    c = { re: new RegExp(`(^|[\\s.;,])(${alt})(?=\\.?\\s?[\\dIVXivx⁰¹²³⁴-⁹])`, 'g'), keys }
+    srcRes.set(src, c)
+  }
+  return inner.replace(c.re, (m, pre, a) => {
+    const k = c!.keys.get(a.replace(/\s+/g, ''))
+    if (!k) return m
+    ctx.stats.abbr++
+    return `${pre}<abbr class="src" data-a="${escapeAttr(k)}">${a}</abbr>`
+  })
+}
+
 export function markupMeaning(row: DictRow, ctx: MarkupCtx): string {
   const lines = row.meaning.split('\n')
   const out: string[] = []
@@ -141,14 +167,18 @@ export function markupMeaning(row: DictRow, ctx: MarkupCtx): string {
     }
     // labels: [නා.] [n.] [Civ.] and (පාරිභා.) - a round bracket is a label when its whole content is one
     s = s.replace(/\[([^\][]{1,24})\]/g, (_, l) => label(l.trim(), ctx))
-    s = s.replace(/\(([^()\s]{1,20}\.)\)/g, (m, l) => ctx.abbrevs[l] !== undefined ? `(${label(l, ctx)})` : m)
+    // (a list whose labels have no stop, "(නි)", is matched the same way: only what the list holds)
+    s = s.replace(/\(([^()\s]{1,20})\)/g, (m, l) => ctx.abbrevs[l] !== undefined ? `(${label(l, ctx)})` : m)
     // etymology brackets with several labels
     s = s.replace(/\(([^()]*\.[^()]*)\)/g, (m, inner) => m.includes('<abbr') ? m : `(${etymology(inner, ctx)})`)
-    // see references: "අඞ්කය බ."
-    s = s.replace(/(^|[\s;,(])([^\s;,.()<>]+) බ\./g, (m, pre, w) => {
-      if (ctx.isHeadword(w)) {
+    // a bracket with a sign of a source is a citation: set small, the text of the meaning stands out
+    if (ctx.sources) s = s.replace(/\(([^()<>]+)\)/g, (m, inner) => { const c = citations(inner, ctx); return c === inner ? m : `<span class="cite">(${c})</span>` })
+    // see references: "අඞ්කය බ.", also quoted and with the parts shown ("'නි-ජර' බ." is the headword නිජර)
+    s = s.replace(/(^|[\s;,(])(['‘]?)([^\s;,.()<>'‘’]+)(['’]?) බ\./g, (m, pre, q1, w, q2) => {
+      const t = ctx.isHeadword(w) ? w : (q1 && w.includes('-') && ctx.isHeadword(w.replace(/-/g, ''))) ? w.replace(/-/g, '') : ''
+      if (t) {
         ctx.stats.refs++
-        return `${pre}${link(w)} බ.`
+        return `${pre}${q1}${link(t, escapeHtml(w))}${q2} බ.`
       }
       ctx.stats.unresolvedRefs.push(w)
       return m

@@ -11,7 +11,8 @@ const DONE = 'arutha-migrated-1'
 
 export interface Bookmark { word: string; time: number }
 export type Theme = 'light' | 'sepia' | 'dark'
-export interface SavedSettings { theme?: Theme; textSize?: number; dicts?: string[]; hidden?: string[] }
+export type Font = 'abhaya' | 'seela'
+export interface SavedSettings { theme?: Theme; font?: Font; textSize?: number; dicts?: string[]; hidden?: string[] }
 
 interface V1Settings { darkMode?: boolean; fontSize?: number; dicts?: number[] }
 type V1Bookmarks = Record<string, { time?: number; entry?: { word?: string } }>

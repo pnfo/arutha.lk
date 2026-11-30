@@ -24,6 +24,12 @@
       </RouterLink>
     </section>
 
+    <RouterLink to="/liyamu" class="card mx-auto flex max-w-2xl items-center gap-3 hover:border-primary" data-testid="liyamu-link">
+      <img :src="base + 'images/liyamu/icon.png'" alt="" class="h-12 w-12 shrink-0 rounded-xl">
+      <span class="min-w-0"><span class="block font-medium">ලියමු – සිංහල යතුරුපුවරුව <span class="chip on ml-1 px-2 py-0 text-xs">අලුත්</span></span>
+        <span class="block text-sm text-muted">ඔබ ලියන දේ ඔබට පමණක් · නොමිලේ · Android, iPhone, Mac, Windows →</span></span>
+    </RouterLink>
+
     <section class="card prose mx-auto max-w-2xl">
       <h2>සොයන ආකාරය</h2>
       <p>සිංහලෙන්, ඉංග්‍රීසි අකුරෙන් (Singlish: <i>akuru</i> → අකුරු), ඉංග්‍රීසියෙන් (<i>love</i>) හෝ පාලි වචනයක් (<i>buddhassa</i>, ධම්මස්ස) ලියන්න. විභක්ති රූප සහ වචනවල තේරුම් තුළින්ද සොයයි.</p>

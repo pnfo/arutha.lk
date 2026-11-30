@@ -24,11 +24,17 @@ describe('text dictionary markup', () => {
   it('marks the labels of etymology brackets', () => {
     expect(m('මිදුල (පා. සං. අඞ්ගණ)')).toBe('මිදුල (<abbr data-a="පා.">පා.</abbr> <abbr data-a="සං.">සං.</abbr> අඞ්ගණ)')
   })
+  it('marks the signs of sources inside citation brackets', () => {
+    const c = { ...ctx([]), sources: { 'රු': 'රුවන්මල', 'අමා': 'අමාවතුර', 'ශුසිං අ': 'x' } }
+    expect(m('රු පර්වතය (රු 189. අමා 1. 214²⁵) රු 5 (ශුසිංඅ 4) (රුක 2)', c)).toBe(
+      'රු පර්වතය <span class="cite">(<abbr class="src" data-a="රු">රු</abbr> 189. <abbr class="src" data-a="අමා">අමා</abbr> 1. 214²⁵)</span> රු 5 <span class="cite">(<abbr class="src" data-a="ශුසිං අ">ශුසිංඅ</abbr> 4)</span> (රුක 2)')
+  })
   it('links breakups and see references to headwords', () => {
     const c = ctx(['අංග', 'අඞ්කය'])
     expect(m('[අංග+අංගී]\n[නා.] අංකය; අඞ්කය බ.', c)).toBe(
       '<span class="breakup">[<a data-dict="අංග">අංග</a> + අංගී]</span><br><abbr data-a="නා.">නා.</abbr> අංකය; <a data-dict="අඞ්කය">අඞ්කය</a> බ.')
     expect(m('ශ්‍රී බ.', c)).toBe('ශ්‍රී බ.')
+    expect(m("'අඞ්කය' බ. (නි)", { ...c, abbrevs: { 'නි': 'නිපාත' } })).toBe(`'<a data-dict="අඞ්කය">අඞ්කය</a>' බ. (<abbr data-a="නි">නි</abbr>)`)
     expect(c.stats.unresolvedRefs).toEqual(['ශ්‍රී'])
   })
   it('links the senses of the English-Sinhala dictionaries', () => {

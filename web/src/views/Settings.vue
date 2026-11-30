@@ -9,6 +9,13 @@
       </div>
     </section>
     <section class="card space-y-2">
+      <div class="section-title">{{ S.font }}</div>
+      <div class="flex gap-2">
+        <button v-for="f in FONTS" :key="f" class="theme-choice text-lg" :class="[`font-choice-${f}`, { on: settings.s.font === f }]" :aria-pressed="settings.s.font === f"
+          :data-testid="`font-${f}`" @click="settings.s.font = f">{{ S.fonts[f] }}</button>
+      </div>
+    </section>
+    <section class="card space-y-2">
       <div class="section-title">{{ S.textSize }} ({{ settings.s.textSize }}px)</div>
       <input v-model.number="settings.s.textSize" type="range" :min="TEXT_SIZES[0]" :max="TEXT_SIZES[TEXT_SIZES.length - 1]" step="1" class="w-full" data-testid="text-size">
       <p class="text" :style="{ fontSize: settings.s.textSize + 'px' }">ධර්මය – ලොව්තුරා දහම; dhamma.</p>
@@ -37,7 +44,7 @@ import { useHead } from '@unhead/vue'
 import IconUp from '~icons/lucide/chevron-up'
 import IconDown from '~icons/lucide/chevron-down'
 import { useDicts } from '@/composables/dict'
-import { TEXT_SIZES, THEMES, useSettings } from '@/stores/settings'
+import { FONTS, TEXT_SIZES, THEMES, useSettings } from '@/stores/settings'
 import { S } from '@/strings'
 import DictBadge from '@/components/DictBadge.vue'
 

@@ -65,7 +65,7 @@ import DictBadge from './components/DictBadge.vue'
 import { useDicts } from './composables/dict'
 import { hidePopover, popover, useToast } from './composables/ui'
 import { startStats } from './composables/stats'
-import { applyTheme, useSettings } from './stores/settings'
+import { applyFont, applyTheme, useSettings } from './stores/settings'
 import { isNativeApp } from './data/api'
 import { S } from './strings'
 import { ANDROID_URL, IOS_SOON, IOS_URL } from './apps'
@@ -85,6 +85,7 @@ const routeQuery = computed(() => (route.name === 'search' ? String(route.params
 useHead({ titleTemplate: t => t || 'අරුත.lk සිංහල ශබ්දකෝෂය', htmlAttrs: { lang: 'si' } })
 
 watch(() => settings.s.theme, applyTheme, { immediate: true })
+watch(() => settings.s.font, applyFont, { immediate: true })
 watch(() => settings.s.textSize, s => document.documentElement.style.setProperty('--text-size', s + 'px'), { immediate: true })
 router.afterEach(() => hidePopover())
 onMounted(() => {

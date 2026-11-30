@@ -19,12 +19,13 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <script>
-      // theme before the first paint (stores/settings.ts: localStorage arutha-settings-1 .theme, v1: localStorage.theme)
+      // theme and font before the first paint (stores/settings.ts: localStorage arutha-settings-1 .theme .font, v1: localStorage.theme)
       (function () {
-        var t = 'light'
-        try { t = (JSON.parse(localStorage.getItem('arutha-settings-1') || '{}').theme) || localStorage.getItem('theme') || 'light' } catch (e) {}
+        var t = 'light', s = {}
+        try { s = JSON.parse(localStorage.getItem('arutha-settings-1') || '{}'); t = s.theme || localStorage.getItem('theme') || 'light' } catch (e) {}
         if (t === 'dark') document.documentElement.className += ' dark'
         if (t === 'sepia') document.documentElement.className += ' theme-sepia'
+        if (s && (s.font === 'seela' || s.font === 'nayana')) document.documentElement.className += ' font-seela'
       })()
     </script>
   </head>

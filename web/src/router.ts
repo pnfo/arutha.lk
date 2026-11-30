@@ -20,6 +20,7 @@ export function makeRouter() {
       { path: '/history', name: 'history', component: () => import('./views/History.vue') },
       { path: '/settings', name: 'settings', component: () => import('./views/Settings.vue') },
       { path: '/about', name: 'about', component: () => import('./views/About.vue') },
+      { path: '/liyamu', name: 'liyamu', component: () => import('./views/Liyamu.vue') },
       { path: '/:w', name: 'word', component: Word },
       { path: '/:pathMatch(.*)*', name: 'notfound', component: () => import('./views/NotFound.vue') },
     ],

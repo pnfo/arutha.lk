@@ -24,7 +24,7 @@ import (
 
 // reserved: the first url segments that are not words (web/src/router.ts, shared/reserved.json, checked by a test).
 // A headword that is one of them has its page at /word/<w>.
-var reserved = map[string]bool{"search": true, "word": true, "bookpage": true, "abbreviations": true, "dict": true, "about": true,
+var reserved = map[string]bool{"search": true, "word": true, "bookpage": true, "abbreviations": true, "dict": true, "about": true, "liyamu": true,
 	"settings": true, "bookmarks": true, "history": true, "stats": true, "api": true, "assets": true, "images": true, "fonts": true,
 	"sitemaps": true, "sitemap.xml": true, "sitemap.txt": true, "robots.txt": true, "manifest.webmanifest": true, "sw.js": true,
 	"favicon.ico": true, "privacy-policy.html": true, ".well-known": true, "offline.html": true, "index.html": true}
@@ -167,6 +167,10 @@ func (a *App) renderPath(ctx context.Context, escaped string) page {
 		return a.dictPage(ctx, parts[1])
 	case len(parts) == 1 && first == "about":
 		return a.simplePage("උපදෙස් සහ අප ගැන / Help and About Us | "+siteName, "උපදෙස් සහ අප ගැන / Help and About Us - අරුත.lk සිංහල ශබ්දකෝෂය.", a.cfg.Site+"/about", false)
+	case len(parts) == 1 && first == "liyamu":
+		return a.simplePage("ලියමු – සිංහල යතුරුපුවරුව / Liyamu Sinhala Keyboard | "+siteName,
+			"ලියමු: ඔබ ලියන දේ ඔබට පමණක් තබා දෙන නොමිලේ, විවෘත මූලාශ්‍ර සිංහල යතුරුපුවරුව. Liyamu – the private, free, open-source Sinhala keyboard: Easy Singlish, Wijesekara, real-word suggestions.",
+			a.cfg.Site+"/liyamu", false)
 	case len(parts) == 1 && first == "bookmarks":
 		return a.simplePage("තරු යෙදූ - Bookmarks | "+siteName, "ඔබ විසින් තරු යොදන ලද වචන - අරුත.lk සිංහල ශබ්දකෝෂය", "", true)
 	case len(parts) == 1 && first == "history":
