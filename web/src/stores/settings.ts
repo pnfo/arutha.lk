@@ -2,6 +2,7 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, watch } from 'vue'
 import { readJson, writeJson } from './storage'
+import { useDicts } from '@/composables/dict'
 import type { Font, SavedSettings, Theme } from './migrate'
 
 const KEY = 'arutha-settings-1'
@@ -17,10 +18,16 @@ export const useSettings = defineStore('settings', () => {
   if (!FONTS.includes(s.font)) s.font = 'abhaya'
   watch(s, v => writeJson(KEY, v), { deep: true })
 
-  /** the dicts parameter of the api: none while all dictionaries are shown in the default order (shares the SSR data) */
+  /** the dicts parameter of the api: none while all dictionaries are shown in the default order (shares the SSR data).
+   *  A dictionary added to the site after the order was saved is shown too, at the end (as the settings page lists it). */
+  const { dicts: all } = useDicts()
+  let last: string[] = []
   const dictParam = computed(() => {
     if (!s.dicts.length && !s.hidden.length) return undefined
-    return s.dicts.filter(d => !s.hidden.includes(d))
+    const added = all.value.map(d => d.code).filter(c => !s.dicts.includes(c))
+    const now = [...s.dicts, ...added].filter(d => !s.hidden.includes(d))
+    if (now.join() !== last.join()) last = now // the same array while nothing changed: no second request when the list loads
+    return last
   })
   function setDicts(order: string[], hidden: string[], defaults: string[]) {
     const same = order.join() === defaults.join()
