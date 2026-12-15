@@ -177,8 +177,14 @@ function openCitations(s: string, ctx: MarkupCtx): string {
     ctx.stats.abbr++
     const key = ed && src[a].includes(`(${ed})`) ? `${a}|${ed.replace(/\.$/, '')}.` : a
     return `${pre}<span class="cite"><abbr class="src" data-a="${escapeAttr(key)}">${a}</abbr>${place}</span>`
+  }).replace(bareCite, (m, pre, a) => {
+    // a dictionary is cited by the headword, without a place: "සහිඳ ලුණු: දේශීවෛ.", "සෝරත.; රේවත. — සා." (listed signs only)
+    if (src[a] === undefined || ctx.abbrevs[a] !== undefined) return m
+    ctx.stats.abbr++
+    return `${pre}<span class="cite"><abbr class="src" data-a="${escapeAttr(a)}">${a}</abbr></span>`
   })
 }
+const bareCite = /(^|[:;,—]\s)([^\s;,:()<>"“”—=&]+\.)(?=\s*(?:[;,:—(-]|$))/g
 
 const SUPS = /[⁰¹²³⁴-⁹]/g, hasSup = (p: string) => /[⁰¹²³⁴-⁹]/.test(p)
 

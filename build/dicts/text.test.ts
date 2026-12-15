@@ -81,6 +81,10 @@ describe('the cleaning of the text (M3)', async () => {
     expect(c.stats.unresolvedRefs).toEqual([])
     // "අ.=" without a space; the edition of a cited book is not a label
     expect(m('අ.= කරණ්ඩකය: බුත්ස. (කථා.) 3; (කථා.) x', c)).toBe('<b class="sn">අ.</b> = කරණ්ඩකය: <span class="cite"><abbr class="src" data-a="බුත්ස.">බුත්ස.</abbr> (කථා.) 3</span>; (<abbr data-a="කථා.">කථා.</abbr>) x')
+    // a dictionary cited without a place; an unlisted word at the end of a sense stays as it is
+    expect(m('ඌ. බබලන: රත්නා. — සා. ශුද්ධ; පුණ්‍යවත්: රත්නා.; බුත්ස. (2) x; අත: කරටිය.', c)).toBe('<b class="sn">ඌ.</b> බබලන: ' +
+      '<span class="cite"><abbr class="src" data-a="රත්නා.">රත්නා.</abbr></span> — සා. ශුද්ධ; පුණ්‍යවත්: <span class="cite"><abbr class="src" data-a="රත්නා.">රත්නා.</abbr></span>; ' +
+      '<span class="cite"><abbr class="src" data-a="බුත්ස.">බුත්ස.</abbr></span> (2) x; අත: කරටිය.')
     expect(m('2. කරඬු [නා.] x: "රත්නා. කියයි" රත්නා. 3', c)).toBe('<b class="sn">2.</b> කරඬු <abbr data-a="නා.">නා.</abbr> x: "රත්නා. කියයි" <span class="cite"><abbr class="src" data-a="රත්නා.">රත්නා.</abbr> 3</span>')
   })
 })
