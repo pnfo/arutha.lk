@@ -21,6 +21,8 @@ export const DPD_FTS_BASE = 100_000_000
 export const BUILD_VERSION = 1 // bump when the schema or the markup changes (part of the content hash)
 
 export const DICTS: DictDef[] = [
+  { code: 'shabdakoshaya', lang: 'si', src: 'si', short: 'මහා', name: 'මහා සිංහල ශබ්දකෝෂය',
+    descr: 'සිංහල ශබ්දකෝෂ කාර්යාංශය, මහා සිංහල ශබ්දකෝෂය (කාණ්ඩ 26, 1992 දී නිම කළ): වචනවල අර්ථ, නිරුක්ති සහ ඒවා යෙදුණු තැන්', origin: 'මුද්‍රිත පොතෙන් OCR මගින්' },
   { code: 'sankshiptha', v1: 'sankshiptha', lang: 'si', src: 'si', short: 'සං', name: 'සංක්ෂිප්ත සිංහල ශබ්දකෝෂය',
     descr: 'සිංහල ශබ්දකෝෂ කාර්යාංශය විසින් සකස් කළ සංක්ෂිප්ත සිංහල ශබ්දකෝෂය', origin: 'සිංහල ශබ්දකෝෂ කාර්යාංශය' },
   { code: 'akshara', v1: 'akshara_vinyasa', lang: 'si', src: 'si', short: 'අවි', name: 'අක්ෂර වින්‍යාස ශබ්දකෝෂය',
@@ -39,10 +41,11 @@ export const DICTS: DictDef[] = [
     descr: 'English-Sinhala dictionary', origin: '' },
 ]
 // the text dictionaries: file in data/dicts, variants split on commas, senses linked to the paired dictionary
-const TEXT: Record<string, { file: string; aliases?: boolean; linkSenses?: boolean; abbrevs: string; sources?: string }> = {
+const TEXT: Record<string, { file: string; aliases?: boolean; linkSenses?: boolean; abbrevs: string; sources?: string; kosha?: boolean }> = {
   'sankshiptha': { file: 'sankshiptha.txt', aliases: true, abbrevs: 'sankshiptha' },
   'akshara': { file: 'akshara_vinyasa.txt', aliases: true, abbrevs: 'akshara' },
   'sumangala': { file: 'sumangala.txt', aliases: true, abbrevs: 'sumangala', sources: 'sumangala-sources' },
+  'shabdakoshaya': { file: 'shabdakoshaya.txt', aliases: true, abbrevs: 'shabdakoshaya', sources: 'shabdakoshaya-sources', kosha: true },
   'sinhala-english': { file: 'sinhala_to_english.txt', linkSenses: true, abbrevs: 'sinhala-english' },
   'english-sinhala': { file: 'english_to_sinhala.txt', linkSenses: true, abbrevs: 'sinhala-english' },
 }
@@ -195,7 +198,7 @@ export function buildDict(o: BuildOpts) {
       }
       const rows = rowsBy.get(d.code)!
       const stats = newStats()
-      const ctx: MarkupCtx = { abbrevs: ab, isHeadword, linkSenses: TEXT[d.code]?.linkSenses, sources, stats }
+      const ctx: MarkupCtx = { abbrevs: ab, isHeadword, linkSenses: TEXT[d.code]?.linkSenses, sources, kosha: TEXT[d.code]?.kosha, stats }
       const homs = new Map<string, number>()
       for (const r of rows) {
         const meaning = TEXT[d.code] ? markupMeaning(r, ctx) : r.meaning

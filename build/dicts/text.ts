@@ -10,6 +10,9 @@
  *  - [අංග+අංගී] as the first line   -> <span class="breakup">, parts that are headwords linked
  *  - "අඞ්කය බ." (see)               -> <a data-dict="අඞ්කය"> when it is a headword
  *  - linkSenses: a sense that is a headword (English-Sinhala senses are Sinhala-English headwords and back)
+ *  - {පි. 6 2839} as the last line   -> <span class="lnum">(6 කා. 2839 පි.)</span>: the volume and page of the printed book
+ *  - kosha (සිංහල ශබ්දකෝෂය): brackets of several labels ([නා. ප්‍ර.], the etymology [සං. කරණ්ඩක.]), sense letters (අ. ආ.),
+ *    citations that stand without brackets ("රත්නා. 478-18")
  * Lines are joined with <br>.
  */
 import fs from 'node:fs'
@@ -96,6 +99,11 @@ export interface MarkupCtx {
   linkSenses?: boolean
   /** the signs of the dictionary's sources (data/abbrev/<code>-sources.json): marked inside citation brackets, "(මනි 59¹)" */
   sources?: Record<string, string>
+  /**
+   * the conventions of සිංහල ශබ්දකෝෂය: a bracket holds several labels ("[නා. ප්‍ර.]") or an etymology ("[සං. කරණ්ඩක.]"), senses
+   * carry letters ("අ. ", "ආ. "), and a citation is the sign of a source and a place without brackets ("රත්නා. 478-18")
+   */
+  kosha?: boolean
   /** counts of what was marked, and the labels and references that were not resolved (build report) */
   stats: { abbr: number; gram: number; breakups: number; refs: number; senseLinks: number; unknownLabels: Map<string, number>; unresolvedRefs: string[] }
 }
@@ -145,6 +153,35 @@ function citations(inner: string, ctx: MarkupCtx): string {
   })
 }
 
+/** kosha: "[නා. ප්‍ර.]" is two labels, "[සං. කරණ්ඩක.]" an etymology (its labels marked, the brackets kept) */
+function koshaBracket(inner: string, ctx: MarkupCtx): string {
+  const l = inner.trim()
+  if (ctx.abbrevs[l] !== undefined) return label(l, ctx)
+  const parts = l.split(/[\s,]+/).filter(Boolean)
+  if (parts.every(p => ctx.abbrevs[p] !== undefined)) return parts.map(p => label(p, ctx)).join(' ')
+  if (parts.some(p => ctx.abbrevs[p] !== undefined)) return `[${etymology(l, ctx)}]`
+  return l.length <= 24 && parts.every(p => p.endsWith('.')) ? label(l, ctx) : `[${l}]`
+}
+
+/** kosha: the sign of a source before a place, "රත්නා. 478-18", "බුත්ස. (ඤා.) 314-13", "ලංශිලා. I 88-4" */
+// the sign with its place is set small (as the citation brackets of the other dictionaries), so that the meaning stands out;
+// with the mark of an edition the tooltip shows that edition alone: data-a="විශුද්ධි.|ස."
+// a place: "478-18", "(ඤා.) 314-13", "I 88-4", "11-28, 32-9", "III 29 (81-4)", "3 (සං. 1)", "26 පි."
+const openCite = /(^|[\s;,:(—"“”])([^\s;,:()<>"“”—=]+\.)(\s?(?:\(([^()<>]{1,14})\)\s?)?(?:[IVXLivxl]+\s)?\d+(?:\s?[-–.]\s?\d+)*(?:\s?පි\.)?(?:,\s?\d+(?:[-–.]\d+)*)*(?:\s?\([^()<>\d]{0,10}\d[^()<>]{0,8}\))?)/g
+function openCitations(s: string, ctx: MarkupCtx): string {
+  const src = ctx.sources!
+  return s.replace(openCite, (m, pre, a, place, ed) => {
+    // a general label is a source too when an edition follows it: "පාරිභා. (කෘෂි.) 26 පි." (the glossary of agriculture)
+    if (ctx.abbrevs[a] !== undefined) return ed ? `${pre}<span class="cite">${label(a, ctx)}${place}</span>` : m
+    if (src[a] === undefined) return a.length >= 4 ? `${pre}<span class="cite">${a}${place}</span>` : m // a sign the list lacks
+    ctx.stats.abbr++
+    const key = ed && src[a].includes(`(${ed})`) ? `${a}|${ed.replace(/\.$/, '')}.` : a
+    return `${pre}<span class="cite"><abbr class="src" data-a="${escapeAttr(key)}">${a}</abbr>${place}</span>`
+  })
+}
+
+const SUPS = /[⁰¹²³⁴-⁹]/g, hasSup = (p: string) => /[⁰¹²³⁴-⁹]/.test(p)
+
 export function markupMeaning(row: DictRow, ctx: MarkupCtx): string {
   const lines = row.meaning.split('\n')
   const out: string[] = []
@@ -154,7 +191,15 @@ export function markupMeaning(row: DictRow, ctx: MarkupCtx): string {
     if (bu) {
       ctx.stats.breakups++
       const parts = bu[1].split('+').map(p => p.trim())
-      out.push(`<span class="breakup">[${parts.map(p => ctx.isHeadword(p) ? link(p) : escapeHtml(p)).join(' + ')}]</span>`)
+      // a part with the raised number of its homonym ("කර¹") is the headword without it
+      const head = (p: string) => ctx.isHeadword(p) ? p : hasSup(p) && ctx.isHeadword(p.replace(SUPS, '')) ? p.replace(SUPS, '') : ''
+      out.push(`<span class="breakup">[${parts.map(p => head(p) ? link(head(p), escapeHtml(p)) : escapeHtml(p)).join(' + ')}]</span>`)
+      return
+    }
+    // the place in the printed book, the last line: {පි. 6 2839}
+    const pg = i === lines.length - 1 && raw.match(/^\{පි\. ([\d-]+) (\d+)\}$/)
+    if (pg) {
+      out.push(`<span class="lnum">(${pg[1]} කා. ${pg[2]} පි.)</span>`)
       return
     }
     let s = escapeHtml(raw)
@@ -165,20 +210,37 @@ export function markupMeaning(row: DictRow, ctx: MarkupCtx): string {
       sn = `<b class="sn">${num[2]}.</b> `
       s = num[1] + s.slice(num[0].length)
     }
+    if (ctx.kosha) {
+      const letter = !sn && s.match(/^([අආඇඈඉඊඋඌඍඎ])\.(?:\s+|(?==))/)
+      if (letter) {
+        sn = `<b class="sn">${letter[1]}.</b> `
+        s = s.slice(letter[0].length)
+      }
+      s = s.replace(/\[([^\][<>]{1,160})\]/g, (_, l) => koshaBracket(l, ctx))
+    }
     // labels: [නා.] [n.] [Civ.] and (පාරිභා.) - a round bracket is a label when its whole content is one
-    s = s.replace(/\[([^\][]{1,24})\]/g, (_, l) => label(l.trim(), ctx))
+    else s = s.replace(/\[([^\][]{1,24})\]/g, (_, l) => label(l.trim(), ctx))
     // (a list whose labels have no stop, "(නි)", is matched the same way: only what the list holds)
-    s = s.replace(/\(([^()\s]{1,20})\)/g, (m, l) => ctx.abbrevs[l] !== undefined ? `(${label(l, ctx)})` : m)
+    // (kosha: not the edition of a cited book, "භෝජ. (ගු.) 195-17")
+    s = s.replace(/\(([^()\s]{1,20})\)/g, (m, l, at: number) => ctx.abbrevs[l] === undefined ? m
+      : ctx.kosha && /[^\s.]\.\s?$/.test(s.slice(Math.max(0, at - 3), at)) && /^\s?[\dIVXLivxl]/.test(s.slice(at + m.length, at + m.length + 2)) ? m
+      : `(${label(l, ctx)})`)
     // etymology brackets with several labels
-    s = s.replace(/\(([^()]*\.[^()]*)\)/g, (m, inner) => m.includes('<abbr') ? m : `(${etymology(inner, ctx)})`)
+    if (!ctx.kosha) s = s.replace(/\(([^()]*\.[^()]*)\)/g, (m, inner) => m.includes('<abbr') ? m : `(${etymology(inner, ctx)})`)
     // a bracket with a sign of a source is a citation: set small, the text of the meaning stands out
-    if (ctx.sources) s = s.replace(/\(([^()<>]+)\)/g, (m, inner) => { const c = citations(inner, ctx); return c === inner ? m : `<span class="cite">(${c})</span>` })
+    if (ctx.sources && ctx.kosha) s = openCitations(s, ctx)
+    else if (ctx.sources) s = s.replace(/\(([^()<>]+)\)/g, (m, inner) => { const c = citations(inner, ctx); return c === inner ? m : `<span class="cite">(${c})</span>` })
     // see references: "අඞ්කය බ.", also quoted and with the parts shown ("'නි-ජර' බ." is the headword නිජර)
-    s = s.replace(/(^|[\s;,(])(['‘]?)([^\s;,.()<>'‘’]+)(['’]?) බ\./g, (m, pre, q1, w, q2) => {
-      const t = ctx.isHeadword(w) ? w : (q1 && w.includes('-') && ctx.isHeadword(w.replace(/-/g, ''))) ? w.replace(/-/g, '') : ''
+    // the kosha also writes "වධක යට බ." (see under වධක): the word before යට is the headword
+    s = s.replace(/(^|[\s;,(])(['‘]?)([^\s;,.()<>'‘’]+)(['’]?)( යට)? බ\./g, (m, pre, q1, w, q2, under) => {
+      if (under && !ctx.kosha) return m
+      const tail = `${under ?? ''} බ.`
+      if (ctx.kosha && !/\p{L}/u.test(w)) return m // "38-14 බ.": see a place in a book, not a headword
+      const t = ctx.isHeadword(w) ? w : (q1 && w.includes('-') && ctx.isHeadword(w.replace(/-/g, ''))) ? w.replace(/-/g, '')
+        : ctx.kosha && hasSup(w) && ctx.isHeadword(w.replace(SUPS, '')) ? w.replace(SUPS, '') : ''
       if (t) {
         ctx.stats.refs++
-        return `${pre}${q1}${link(t, escapeHtml(w))}${q2} බ.`
+        return `${pre}${q1}${link(t, escapeHtml(w))}${q2}${tail}`
       }
       ctx.stats.unresolvedRefs.push(w)
       return m

@@ -42,8 +42,8 @@
     </nav>
 
     <!-- abbreviation popover, toast -->
-    <div v-if="popover.text" class="fixed z-50 max-w-[16rem] -translate-x-1/2 rounded-lg bg-fg px-3 py-1.5 text-sm text-bg shadow-lg" data-testid="abbr-popover"
-      :style="{ left: popover.x + 'px', top: popover.y + 'px', transform: popover.below ? 'translateX(-50%)' : 'translate(-50%, -100%)' }">
+    <div v-if="popover.text" class="fixed z-50 max-w-[16rem] -translate-x-1/2 overflow-y-auto rounded-lg bg-fg px-3 py-1.5 text-sm text-bg shadow-lg" data-testid="abbr-popover"
+      :style="{ left: popover.x + 'px', top: popover.y + 'px', maxHeight: popover.maxH + 'px', transform: popover.below ? 'translateX(-50%)' : 'translate(-50%, -100%)' }">
       <b>{{ popover.abbr }}</b> {{ popover.text }}
     </div>
     <div v-if="toastMsg" class="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-fg px-4 py-2 text-sm text-bg shadow-lg" style="transform: translateX(-50%)" role="status">{{ toastMsg }}</div>

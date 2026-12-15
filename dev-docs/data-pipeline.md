@@ -8,6 +8,7 @@ npm run build:dict`); `--cst <path>` for another place.
 |---|---|---|---|
 | sankshiptha | sankshiptha | `data/dicts/sankshiptha.txt` (Sinhala Dictionary Office) | Sinhala; "a, b" = variants |
 | akshara | akshara_vinyasa | `data/dicts/akshara_vinyasa.txt` | Sinhala |
+| shabdakoshaya | – | `data/dicts/shabdakoshaya.txt`: මහා සිංහල ශබ්දකෝෂය (the printed සිංහල ශබ්දකෝෂය; Sinhala Dictionary Office, 26 volumes), OCR of the printed book, written by `../misc-ai/sinhala-shabdakoshaya` (`build/dict.py`, `build/install.py`) | Sinhala; "a, b" = variants and sub-headwords |
 | si-buddhadatta | pali_buddhadatta | tipitaka.app (github.com/pnfo/pali-sinhala-dictionary) | Roman, shown in Sinhala script |
 | si-sumangala | pali_sumangala | tipitaka.app (same), with the page numbers of the book | Roman, shown in Sinhala script |
 | dpd | – | tipitaka.app: DPD (CC BY-NC-SA 4.0), 1.2M inflected forms | Roman lemmas |
@@ -18,6 +19,11 @@ npm run build:dict`); `--cst <path>` for another place.
   Markup (`build/dicts/text.ts`, tests in `text.test.ts`): labels → `<abbr data-a>` when in `data/abbrev/<code>.json`
   (else `<span class="gram">`, counted in the report), sense numbers, breakups `[a+b]`, see references `X බ.` and the
   English↔Sinhala senses → `<a data-dict>` when the target is a headword.
+* **shabdakoshaya** (`kosha` in `build/dict.ts`): a bracket holds several labels (`[නා. ප්‍ර.]`) or an etymology
+  (`[සං. කරණ්ඩක.]`, brackets kept), senses carry letters (`අ.`, `ආ.`), citations stand without brackets (`රත්නා. 478-18`:
+  the sign marked when it is in `data/abbrev/shabdakoshaya-sources.json`), and the last line `{පි. 6 2839}` is the
+  volume and page of the printed book (`<span class="lnum">`). Its files are generated: change them in the
+  sinhala-shabdakoshaya project and install again, not here.
 * **The report** lists the labels not in the abbreviation lists and the see references without a headword: data work
   for M3 (`data/dict-fixes/`).
 * **Cleaning and fixes (M3)**, applied by `readTextDict` to the text dictionaries:

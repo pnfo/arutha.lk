@@ -56,4 +56,31 @@ describe('the cleaning of the text (M3)', async () => {
     expect(cleanLine('(නා. ) ( වෙන්කර ) x')).toBe('(නා.) (වෙන්කර) x')
     expect(cleanLine('පාපී ; ; සාපරාධි.. ආදී...')).toBe('පාපී; සාපරාධි. ආදී...')
   })
+  it('marks the page of the printed book on the last line', () => {
+    expect(m('[නා.] අංකය\n{පි. 6 2839}')).toBe('<abbr data-a="නා.">නා.</abbr> අංකය<br><span class="lnum">(6 කා. 2839 පි.)</span>')
+    expect(m('{පි. 23-1 12}\nඅංකය')).toBe('{පි. 23-1 12}<br>අංකය')
+  })
+  it('follows the conventions of සිංහල ශබ්දකෝෂය (kosha)', () => {
+    const c: MarkupCtx = { ...ctx(['කර', 'කරණ්ඩකය']), kosha: true, abbrevs: { 'නා.': 'නාම', 'ප්‍ර.': 'ප්‍රකෘතිය', 'සං.': 'සංස්කෘත', 'කථා.': 'කථා ව්‍යවහාරය' },
+      sources: { 'රත්නා.': 'රත්නාවලිය', 'බුත්ස.': 'බුත්සරණ, 1930; (ඤා.) බුත්සරණ, ඤාණවිමල සංස්., 1955', 'ලංශිලා.': 'ලංකා ශිලාලිපි' } }
+    // (a citation is set small, sign and place; with an edition the tooltip key names it: "බුත්ස.|ඤා.")
+    // several labels in one bracket, the etymology with its brackets, a breakup part with a raised number
+    expect(m('[කර¹ + තල]\n[නා. ප්‍ර.] අත\n[සං. කරතල.]', c)).toBe('<span class="breakup">[<a data-dict="කර">කර¹</a> + තල]</span><br>' +
+      '<abbr data-a="නා.">නා.</abbr> <abbr data-a="ප්‍ර.">ප්‍ර.</abbr> අත<br>[<abbr data-a="සං.">සං.</abbr> කරතල.]')
+    // sense letters, citations without brackets (with an edition, a volume), a sign that is not listed
+    expect(m('අ. = කරණ්ඩකය: රත්නා. 478-18; බුත්ස. (ඤා.) 314-13; ලංශිලා. I 88-4; නැති. 5\nආ. (කථා.) කරටිය', c)).toBe(
+      '<b class="sn">අ.</b> = කරණ්ඩකය: <span class="cite"><abbr class="src" data-a="රත්නා.">රත්නා.</abbr> 478-18</span>; <span class="cite"><abbr class="src" data-a="බුත්ස.|ඤා.">බුත්ස.</abbr> (ඤා.) 314-13</span>; ' +
+      '<span class="cite"><abbr class="src" data-a="ලංශිලා.">ලංශිලා.</abbr> I 88-4</span>; <span class="cite">නැති. 5</span><br><b class="sn">ආ.</b> (<abbr data-a="කථා.">කථා.</abbr>) කරටිය')
+    // places of other shapes; a general label with an edition is a source
+    expect(m('රත්නා. 11- 28, 32-9; රත්නා. III 29 (81-4); රත්නා. 3 (සං. 1); කථා. (කෘෂි.) 26 පි.; x', c)).toBe(
+      '<span class="cite"><abbr class="src" data-a="රත්නා.">රත්නා.</abbr> 11- 28, 32-9</span>; <span class="cite"><abbr class="src" data-a="රත්නා.">රත්නා.</abbr> III 29 (81-4)</span>; ' +
+      '<span class="cite"><abbr class="src" data-a="රත්නා.">රත්නා.</abbr> 3 (සං. 1)</span>; <span class="cite"><abbr data-a="කථා.">කථා.</abbr> (කෘෂි.) 26 පි.</span>; x')
+    // a see reference to a headword with its raised number; a place in a book is not one
+    expect(m('කර යට බ.', c)).toBe('<a data-dict="කර">කර</a> යට බ.')
+    expect(m('කර¹ බ.; රත්නා. 38-14 බ.', c)).toBe('<a data-dict="කර">කර¹</a> බ.; <span class="cite"><abbr class="src" data-a="රත්නා.">රත්නා.</abbr> 38-14</span> බ.')
+    expect(c.stats.unresolvedRefs).toEqual([])
+    // "අ.=" without a space; the edition of a cited book is not a label
+    expect(m('අ.= කරණ්ඩකය: බුත්ස. (කථා.) 3; (කථා.) x', c)).toBe('<b class="sn">අ.</b> = කරණ්ඩකය: <span class="cite"><abbr class="src" data-a="බුත්ස.">බුත්ස.</abbr> (කථා.) 3</span>; (<abbr data-a="කථා.">කථා.</abbr>) x')
+    expect(m('2. කරඬු [නා.] x: "රත්නා. කියයි" රත්නා. 3', c)).toBe('<b class="sn">2.</b> කරඬු <abbr data-a="නා.">නා.</abbr> x: "රත්නා. කියයි" <span class="cite"><abbr class="src" data-a="රත්නා.">රත්නා.</abbr> 3</span>')
+  })
 })

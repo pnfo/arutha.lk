@@ -11,9 +11,12 @@ export function toast(msg: string, ms = 2200) {
 export const useToast = () => toastMsg
 
 /** the abbreviation popover: its text and the rectangle of the abbreviation */
-export const popover = reactive({ text: '', abbr: '', x: 0, y: 0, below: true })
+export const popover = reactive({ text: '', abbr: '', x: 0, y: 0, below: true, maxH: 0 })
 export function showPopover(el: Element, abbr: string, text: string) {
   const r = el.getBoundingClientRect()
-  Object.assign(popover, { text, abbr, x: Math.min(Math.max(r.left + r.width / 2, 120), window.innerWidth - 120), below: r.top < 160, y: r.top < 160 ? r.bottom + 6 : r.top - 6 })
+  // below the abbreviation when there is more room there; a long text (a source with many editions) scrolls inside the room there is
+  const below = r.top < window.innerHeight / 2
+  Object.assign(popover, { text, abbr, x: Math.min(Math.max(r.left + r.width / 2, 136), window.innerWidth - 136), below, y: below ? r.bottom + 6 : r.top - 6,
+    maxH: Math.max(80, (below ? window.innerHeight - r.bottom : r.top) - 16) })
 }
 export const hidePopover = () => { popover.text = '' }

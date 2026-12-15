@@ -68,3 +68,16 @@ export async function copyText(text: string): Promise<boolean> {
     return ok
   }
 }
+
+/**
+ * The sign of a source cited with the mark of an edition ("විශුද්ධි.|ස."): the title to show and that edition alone, out of
+ * "the first edition; (ධ.) another; (ස.) another". Without a mark, or when the list has no such edition, everything.
+ */
+export function sourceEdition(key: string, text: (sign: string) => string): { title: string; text: string } {
+  const [sign, ed] = key.split('|')
+  const all = text(sign)
+  if (!ed || !all) return { title: sign, text: all }
+  const plain = (x: string) => x.replace(/[\s\u200d]/g, '')
+  const part = all.split(/;\s*(?=\([^()]{1,14}\)\s)/).find(p => plain(p).startsWith(`(${plain(ed)})`))
+  return part ? { title: `${sign} (${ed})`, text: part.replace(/^\([^()]*\)\s*/, '') } : { title: sign, text: all }
+}

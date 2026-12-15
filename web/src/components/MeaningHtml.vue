@@ -7,7 +7,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { cleanMeaning, useDicts, wordPath } from '@/composables/dict'
+import { cleanMeaning, sourceEdition, useDicts, wordPath } from '@/composables/dict'
 import { showPopover } from '@/composables/ui'
 
 const props = defineProps<{ html: string; dict: string }>()
@@ -29,8 +29,8 @@ function onClick(e: MouseEvent) {
     const key = ab.getAttribute('data-a') || ''
     const d = byCode(props.dict)
     // english-sinhala uses the labels of sinhala-english (build/dict.ts)
-    const text = d?.abbrevs?.[key] ?? byCode('sinhala-english')?.abbrevs?.[key] ?? ''
-    if (text) showPopover(ab, key, text)
+    const ed = sourceEdition(key, k => d?.abbrevs?.[k] ?? byCode('sinhala-english')?.abbrevs?.[k] ?? '')
+    if (ed.text) showPopover(ab, ed.title, ed.text)
   }
 }
 </script>
