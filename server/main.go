@@ -38,7 +38,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	if err := app.stats.start(*metricsPath, *geoPath, os.Getenv("STATS_PASSWORD")); err != nil {
+	if err := app.stats.start(*metricsPath, os.Getenv("STATS_PASSWORD")); err != nil {
 		log.Fatal(err)
 	}
 	log.Printf("%s on http://%s, serving %s (content %s)", APPNAME, *listen, root, app.eng.Meta["content_hash"])

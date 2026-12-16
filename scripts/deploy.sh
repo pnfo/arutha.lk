@@ -45,11 +45,6 @@ find .cache/deploy -name '*.db.zst' ! -name "$DICT.zst" -delete
 rsync -az --info=progress2 web/dist/ "$HOST:$REL/dist/"
 rsync -az "$BIN" "$HOST:$REL/arutha_lk"
 ssh "$HOST" "cd $REL && chmod +x arutha_lk && ln -sfn ../../../db/$DICT db/dict.db"
-# the country database (server/geo.go): DB-IP's country lite file of the month
-ssh "$HOST" "mkdir -p $BASE/geo && cd $BASE/geo && f=dbip-country-lite-\$(date -u +%Y-%m).csv.gz && { [ -s \$f ] \
-  || { curl -fsS -o \$f.part https://download.db-ip.com/free/\$f && mv \$f.part \$f && ln -sfn \$f country.csv.gz \
-       && ls -1 dbip-*.csv.gz | grep -vx \$f | xargs -r rm -f; } \
-  || { rm -f \$f.part; echo 'geoip: no DB-IP file for this month yet, keeping the last one'; }; }"
 
 if [ "$MODE" = --stage ]; then
   # as the user, no sudo: the previous staged server (its pid in stage.pid) is stopped first
