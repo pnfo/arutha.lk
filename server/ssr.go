@@ -218,11 +218,7 @@ func (a *App) assemble(title, desc, canonical string, noindex bool, ld any, arti
 			tail += `<script type="application/json" id="ssr-data">` + strings.TrimSpace(dataJSON.String()) + `</script>`
 		}
 	}
-	out := a.baseHTML()
-	out = titleRe.ReplaceAllLiteralString(out, "<title>"+html.EscapeString(title)+"</title>")
-	out = descRe.ReplaceAllLiteralString(out, "")
-	out = strings.Replace(out, "</head>", head.String()+"</head>", 1)
-	out = appDivRe.ReplaceAllLiteralString(out, article+tail)
+	out := fillPage(a.baseHTML(), "<title>"+html.EscapeString(title)+"</title>", head.String(), article, tail)
 	return page{status: 200, html: out}
 }
 
@@ -538,5 +534,5 @@ func (a *App) serveIndex(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("ETag", a.etag)
 	}
 	w.WriteHeader(p.status)
-	w.Write([]byte(p.html))
+	w.Write(stringBytes(p.html))
 }

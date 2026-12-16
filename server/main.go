@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"time"
 
 	"arutha.lk/server/engine"
@@ -23,6 +24,11 @@ func main() {
 	dbPath := flag.String("db", "", "dict.db (default <root>/db/dict.db)")
 	site := flag.String("site", "https://arutha.lk", "public url (canonical links, sitemaps)")
 	flag.Parse()
+	// collect when the heap has grown by half, not Go's default of doubling: the droplet is short of memory, not of
+	// CPU (2026-12: about 30 MB less for 1.5% more CPU on tipitaka.app). GOGC in the environment still decides.
+	if os.Getenv("GOGC") == "" {
+		debug.SetGCPercent(50)
+	}
 
 	root, err := findRoot(*rootPath, *dbPath)
 	if err != nil {
@@ -111,7 +117,7 @@ func NewApp(cfg Config) (*App, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := &App{cfg: cfg, eng: eng, distDir: distDir(cfg.Root), indexHTML: cfg.IndexHTML, ssr: newSSRCache(12 << 20), guard: newGuard(), stats: newStats()}
+	a := &App{cfg: cfg, eng: eng, distDir: distDir(cfg.Root), indexHTML: cfg.IndexHTML, ssr: newSSRCache(4 << 20), guard: newGuard(), stats: newStats()}
 	a.etag = `W/"` + eng.Meta["content_hash"] + `"`
 	if a.indexHTML == "" {
 		if a.distDir == "" {
